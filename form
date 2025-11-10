@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ثبت سفارش عسل آرنا 🍯</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap');
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background-color: #e5ddd5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .chat-box {
+    width: 95%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 480px;
+    margin-bottom: 10px;
+  }
+
+  .msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 15px;
+    font-size: 15px;
+    line-height: 1.6;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .bot {
+    background: #fff;
+    color: #111;
+    align-self: flex-start;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .user {
+    background: #d9fdd3;
+    color: #111;
+    align-self: flex-end;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .input-area {
+    display: flex;
+    gap: 8px;
+  }
+
+  input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+  }
+
+  button {
+    background:#25d366;
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:10px 18px;
+    cursor:pointer;
+    transition: all 0.2s ease;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  button:hover {
+    background:#1ebd5a;
+    transform: translateY(-2px);
+  }
+
+  .loading {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background-color: #bbb;
+    border-radius: 50%;
+    animation: blink 1.4s infinite both;
+  }
+  .dot:nth-child(2) { animation-delay: .2s; }
+  .dot:nth-child(3) { animation-delay: .4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <div class="chat-box">
+    <div class="messages" id="messages">
+      <div class="msg bot">🍯 سلام! به <b>عسل آرنا</b> خوش اومدی 🌼<br>لطفاً شماره تماست رو وارد کن تا بررسی کنم.</div>
+    </div>
+
+    <div class="input-area">
+      <input id="phone" placeholder="مثلاً 09123456789">
+      <button id="checkBtn">بررسی</button>
+    </div>
+  </div>
+
+  <script>
+    const messages = document.getElementById('messages');
+    const phoneInput = document.getElementById('phone');
+    const checkBtn = document.getElementById('checkBtn');
+
+    function addMessage(text, sender='bot', html=false) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.innerHTML = html ? text : text.replace(/\n/g, '<br>');
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addLoading() {
+      const div = document.createElement('div');
+      div.className = 'msg bot loading';
+      div.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return div;
+    }
+
+    checkBtn.addEventListener('click', async () => {
+      const phone = phoneInput.value.trim();
+      if (!phone) return;
+
+      addMessage(phone, 'user');
+      phoneInput.value = '';
+
+      const loader = addLoading();
+
+      try {
+        const res = await fetch('https://script.google.com/macros/s/AKfycbw0D59VIkfKZjZFGsURHFGIJrutHAx7tcKSeYnZx24ckIJWceHFQzh8q9fvC1OIAABvxA/exec?phone=' + phone);
+        const data = await res.json();
+        loader.remove();
+
+        if (data.error) {
+          addMessage('اطلاعات شما قبلاً ثبت نشده 🐝');
+          const btn = document.createElement('button');
+          btn.textContent = 'ثبت سفارش در واتساپ 🟢';
+          btn.onclick = () => {
+            const text = 'سلام من قصد ثبت سفارش عسل دارم 🍯';
+            const wa = `https://wa.me/989123456789?text=${encodeURIComponent(text)}`;
+            window.open(wa, '_blank');
+          };
+          const wrap = document.createElement('div');
+          wrap.className = 'msg bot';
+          wrap.appendChild(btn);
+          messages.appendChild(wrap);
+          messages.scrollTop = messages.scrollHeight;
+        } else {
+          addMessage(`سلام ${data.name} 🌸\nآدرست "${data.address}" هست؟`);
+          const confirmBtn = document.createElement('button');
+          confirmBtn.textContent = 'ثبت سفارش در واتساپ 🟢';
+          confirmBtn.style.marginTop = '8px';
+          confirmBtn.onclick = () => {
+            const text = `سلام من ${data.name} هستم با شماره تماس ${data.phone} و آدرس ${data.address}.\nدرخواست ثبت سفارش عسل دارم 🍯`;
+            const wa = `https://wa.me/989123456789?text=${encodeURIComponent(text)}`;
+            window.open(wa, '_blank');
+          };
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'msg bot';
+          btnWrap.appendChild(confirmBtn);
+          messages.appendChild(btnWrap);
+          messages.scrollTop = messages.scrollHeight;
+        }
+      } catch (err) {
+        loader.remove();
+        addMessage('مشکلی پیش اومده 😥 لطفاً دوباره تلاش کن.');
+      }
+    });
+  </script>
+</body>
+</html>
